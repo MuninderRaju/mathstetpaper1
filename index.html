@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET Maths Hard Level Quiz - Bilingual</title>
+    <style>
+        :root {
+            --primary: #004d40;
+            --secondary: #00796b;
+            --success: #2e7d32;
+            --error: #d32f2f;
+            --bg: #e0f2f1;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        h1 { text-align: center; color: var(--primary); font-size: 22px; border-bottom: 3px solid var(--secondary); padding-bottom: 10px; }
+        
+        #timer-box {
+            position: sticky;
+            top: 0;
+            background: var(--error);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            z-index: 1000;
+        }
+
+        .question-card {
+            background: #f9f9f9;
+            border: 1px solid #b2dfdb;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .question-text { font-weight: 600; font-size: 1.1rem; margin-bottom: 15px; color: #002d2d; line-height: 1.6; }
+        
+        .options-list { display: grid; gap: 10px; }
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #80cbc4;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+        }
+        .option-item:hover { background-color: #e0f2f1; }
+        .option-item input { margin-right: 15px; }
+
+        .correct { background-color: #c8e6c9 !important; border-color: var(--success) !important; color: #1b5e20; font-weight: bold; }
+        .incorrect { background-color: #ffcdd2 !important; border-color: var(--error) !important; color: #b71c1c; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #result-display {
+            display: none;
+            text-align: center;
+            background: #b2dfdb;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid var(--primary);
+        }
+        .review-text { margin-top: 10px; font-weight: bold; color: var(--success); display: none; }
+
+        footer {
+            margin-top: 30px;
+            padding: 20px;
+            text-align: center;
+            background: #fff;
+            width: 100%;
+            max-width: 900px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #333;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Maths Content & Pedagogy - TS TET Paper 1</h1>
+    <div id="timer-box">Time Remaining: 20:00</div>
+
+    <div id="result-display">
+        <h2 id="final-score"></h2>
+        <h3 id="final-percent"></h3>
+        <p>Scroll down to review correct answers in Green.</p>
+    </div>
+
+    <form id="mathsQuiz">
+        <div id="quiz-area"></div>
+        <button type="button" class="btn-submit" id="submitBtn" onclick="evaluateQuiz()">Submit Results</button>
+    </form>
+</div>
+
+<footer>
+    Prepared by:<br>
+    <strong>A Muninder Raju GHM CHINCHOLI B District Nirmal</strong><br>
+    Email: muninderadluri@gmail.com
+</footer>
+
+<script>
+    const quizData = [
+        { q: "1. The sum of two numbers is 25 and their difference is 13. Find the product of the numbers. <br> రెండు సంఖ్యల మొత్తం 25 మరియు వాటి భేదం 13 అయితే, ఆ సంఖ్యల లబ్ధం ఎంత?", opts: ["114", "124", "104", "134"], ans: 2 },
+        { q: "2. Which of the following is not a property of a square? <br> కింది వాటిలో చతురస్రం యొక్క ధర్మం కానిది ఏది?", opts: ["All sides are equal", "Diagonals are equal", "Diagonals bisect at 90°", "Diagonals are not equal"], ans: 3 },
+        { q: "3. If the side of a cube is doubled, its volume becomes: <br> ఒక ఘనం యొక్క భుజం రెట్టింపు అయితే, దాని ఘనపరిమాణం ఎన్ని రెట్లు అవుతుంది?", opts: ["2 times", "4 times", "8 times", "16 times"], ans: 2 },
+        { q: "4. The LCM of two prime numbers x and y (x > y) is 161. The value of 3y - x is: <br> రెండు ప్రధాన సంఖ్యలు x, y ల క.సా.గు 161 (x > y). అయితే 3y - x విలువ ఎంత?", opts: ["-2", "-1", "1", "2"], ans: 0 },
+        { q: "5. A sum of money doubles itself in 8 years at simple interest. The rate of interest is: <br> కొంత సొమ్ము బారువడ్డీ ప్రకారం 8 ఏళ్లలో రెట్టింపు అయితే, వడ్డీ రేటు ఎంత?", opts: ["12.5%", "10%", "15%", "8%"], ans: 0 },
+        { q: "6. Which mathematician is known for 'The Man Who Knew Infinity'? <br> 'ది మ్యాన్ హూ న్యూ ఇన్ఫినిటీ' అని ఏ గణిత శాస్త్రవేత్తను పిలుస్తారు?", opts: ["Aryabhata", "Srinivasa Ramanujan", "Bhaskara", "Euclid"], ans: 1 },
+        { q: "7. The value of 0.333... + 0.444... is: <br> 0.333... + 0.444... విలువ ఎంత?", opts: ["0.7", "7/9", "7/10", "0.77"], ans: 1 },
+        { q: "8. Sum of internal angles of a Hexagon is: <br> షడ్భుజిలోని అంతర కోణాల మొత్తం ఎంత?", opts: ["360°", "540°", "720°", "900°"], ans: 2 },
+        { q: "9. Inductive method of teaching mathematics proceeds from: <br> గణిత బోధనలో ఆగమన పద్ధతి దేని నుండి దేనికి వెళ్తుంది?", opts: ["General to Particular", "Abstract to Concrete", "Particular to General", "Rule to Example"], ans: 2 },
+        { q: "10. In a class, 'errors' in mathematics are useful because: <br> గణిత తరగతి గదిలో 'దోషాలు/తప్పులు' ఉపయోగకరమైనవి ఎందుకంటే:", opts: ["They show poor teaching", "They give ideas about child's thinking", "They are waste of time", "They should be punished"], ans: 1 },
+        { q: "11. The area of a circle is 154 sq.cm. Its perimeter is: <br> ఒక వృత్త వైశాల్యం 154 చ.సెం.మీ అయితే దాని చుట్టుకొలత ఎంత?", opts: ["22 cm", "44 cm", "66 cm", "88 cm"], ans: 1 },
+        { q: "12. 2/3 of a number is 20. What is 1/2 of that number? <br> ఒక సంఖ్యలో 2/3 వంతు 20 అయితే, ఆ సంఖ్యలో సగం (1/2) ఎంత?", opts: ["15", "30", "10", "20"], ans: 0 },
+        { q: "13. Which objective comes under the 'Psychomotor domain'? <br> కింది వాటిలో 'మనోచాలక రంగానికి' చెందిన లక్ష్యం ఏది?", opts: ["Knowledge", "Application", "Precision/Skill", "Interest"], ans: 2 },
+        { q: "14. Evaluation that happens at the end of the term is: <br> విద్యా సంవత్సరం చివరలో నిర్వహించే మూల్యాంకనం ఏది?", opts: ["Formative", "Summative", "Diagnostic", "Prognostic"], ans: 1 },
+        { q: "15. The base of a triangle is 10cm and height is 6cm. Its area is: <br> ఒక త్రిభుజం పునాది 10 సెం.మీ మరియు ఎత్తు 6 సెం.మీ అయితే దాని వైశాల్యం?", opts: ["60 sq.cm", "30 sq.cm", "15 sq.cm", "20 sq.cm"], ans: 1 },
+        { q: "16. 'Analysis method' in math involves: <br> గణితంలో 'విశ్లేషణ పద్ధతి' అంటే:", opts: ["Known to Unknown", "Unknown to Known", "Simple to Complex", "None"], ans: 1 },
+        { q: "17. HCF of 18, 24, 60 is: <br> 18, 24, 60 ల గ.సా.భా ఎంత?", opts: ["2", "4", "6", "12"], ans: 2 },
+        { q: "18. Supplementary angle of 70° is: <br> 70° యొక్క సంపూరక కోణం ఎంత?", opts: ["20°", "110°", "180°", "90°"], ans: 1 },
+        { q: "19. The number of faces in a Pentagonal Prism is: <br> పంచభుజి పట్టకంలో ముఖాల సంఖ్య ఎంత?", opts: ["5", "6", "7", "10"], ans: 2 },
+        { q: "20. Remedial teaching is for: <br> లోప నివారణ బోధన ఎవరి కోసం?", opts: ["Bright students", "Weak students/Slow learners", "Teachers", "Parents"], ans: 1 },
+        { q: "21. If x + 1/x = 5, then x² + 1/x² = ? <br> x + 1/x = 5 అయితే x² + 1/x² విలువ ఎంత?", opts: ["23", "25", "27", "20"], ans: 0 },
+        { q: "22. The place value of 5 in 7.052 is: <br> 7.052 లో 5 యొక్క స్థాన విలువ ఎంత?", opts: ["5", "5/10", "5/100", "5/1000"], ans: 2 },
+        { q: "23. A polyhedron has 6 faces and 8 vertices. How many edges does it have? <br> ఒక బహుముఖికి 6 ముఖాలు, 8 శీర్షాలు ఉంటే దాని అంచుల సంఖ్య ఎంత?", opts: ["10", "12", "14", "16"], ans: 1 },
+        { q: "24. 'Zero' was invented by: <br> 'సున్నా'ను కనుగొన్నది ఎవరు?", opts: ["Aryabhata", "Pythagoras", "Newton", "Descartes"], ans: 0 },
+        { q: "25. The ratio of 50 paise to 5 rupees is: <br> 50 పైసలకు మరియు 5 రూపాయలకు గల నిష్పత్తి ఎంత?", opts: ["1:10", "1:1", "10:1", "1:5"], ans: 0 },
+        { q: "26. Main tool for 'Formative Assessment' is: <br> 'నిర్మాణాత్మక మూల్యాంకనం'లో ప్రధాన సాధనం ఏది?", opts: ["Final Exam", "Projects/Anecdotal records", "Unit Test only", "Attendance"], ans: 1 },
+        { q: "27. Area of a Trapezium is: <br> సమలంబ చతుర్భుజం (ట్రెపీజియం) వైశాల్యం సూత్రం?", opts: ["l x b", "1/2 bh", "1/2 h(a+b)", "side x side"], ans: 2 },
+        { q: "28. Mathematics is the 'Gateway and Key to all sciences' - who said this? <br> 'గణితం అన్ని శాస్త్రాలకు ద్వారం మరియు తాళం చెవి వంటిది' అని ఎవరు చెప్పారు?", opts: ["Roger Bacon", "Locke", "Hogben", "Comte"], ans: 0 },
+        { q: "29. The smallest prime number is: <br> అతి చిన్న ప్రధాన సంఖ్య ఏది?", opts: ["0", "1", "2", "3"], ans: 2 },
+        { q: "30. A circle graph is also called: <br> వృత్తాకార గ్రాఫ్ కు మరొక పేరు?", opts: ["Bar Graph", "Histogram", "Pie Chart", "Pictograph"], ans: 2 }
+    ];
+
+    const quizArea = document.getElementById('quiz-area');
+    quizData.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'question-card';
+        div.id = `q-card-${i}`;
+        
+        let opts = item.opts.map((opt, idx) => `
+            <label class="option-item" id="label-${i}-${idx}">
+                <input type="radio" name="q${i}" value="${idx}"> ${opt}
+            </label>
+        `).join('');
+
+        div.innerHTML = `
+            <div class="question-text">${item.q}</div>
+            <div class="options-list">${opts}</div>
+            <div class="review-text" id="review-${i}">Correct Answer: ${item.opts[item.ans]}</div>
+        `;
+        quizArea.appendChild(div);
+    });
+
+    let time = 20 * 60;
+    const timerBox = document.getElementById('timer-box');
+    const clock = setInterval(() => {
+        let m = Math.floor(time / 60);
+        let s = time % 60;
+        timerBox.innerText = `Time Remaining: ${m}:${s < 10 ? '0' : ''}${s}`;
+        if (time <= 0) { clearInterval(clock); evaluateQuiz(); }
+        time--;
+    }, 1000);
+
+    function evaluateQuiz() {
+        clearInterval(clock);
+        let score = 0;
+        quizData.forEach((item, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            document.getElementById(`review-${i}`).style.display = 'block';
+
+            if (selected) {
+                const val = parseInt(selected.value);
+                if (val === item.ans) {
+                    score++;
+                    document.getElementById(`label-${i}-${val}`).classList.add('correct');
+                } else {
+                    document.getElementById(`label-${i}-${val}`).classList.add('incorrect');
+                    document.getElementById(`label-${i}-${item.ans}`).classList.add('correct');
+                }
+            } else {
+                document.getElementById(`label-${i}-${item.ans}`).classList.add('correct');
+            }
+        });
+
+        const percent = ((score / 30) * 100).toFixed(2);
+        document.getElementById('final-score').innerText = `Your Score: ${score} / 30`;
+        document.getElementById('final-percent').innerText = `Percentage: ${percent}%`;
+        document.getElementById('result-display').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').style.opacity = '0.5';
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+
+</body>
+</html>
